@@ -4,6 +4,8 @@ import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
 export type AppRoute =
   | "/"
+  | "/client"
+  | "/alarm"
   | "/history"
   | "/meds"
   | "/clinic"
@@ -15,12 +17,14 @@ interface TopNavMenuProps {
 }
 
 const MENU_ITEMS: { label: string; route: AppRoute }[] = [
-  { label: "🏠 ዋና ገጽ (መዝገብ & ማሳሰቢያ)", route: "/" },
-  { label: "💊 መድሃኒቶች እና የክትትል ዓይነት", route: "/meds" },
-  { label: "📋 ታሪክ (History)", route: "/history" },
+  { label: "🏠 ዋና ገጽ (ልኬታ & AI)", route: "/" },
+  { label: "👤 የደንበኛ መረጃ ቅፅ", route: "/client" },
+  { label: "⏰ አላርም & ማሳሰቢያ", route: "/alarm" },
+  { label: "📋 ታሪክ (History & Export)", route: "/history" },
+  { label: "💊 መድሃኒቶች እና ክትትል", route: "/meds" },
   { label: "🏥 ሆስፒታል እና ዶክተር", route: "/clinic" },
-  { label: "📘 ኖት (ኮሌስትሮል & ቼክ) እና መመሪያ", route: "/guide" },
-  { label: "ℹ️ ስለ አማን ሃበሻ & ኮንታክት", route: "/about" },
+  { label: "📘 ኖት እና መመሪያ", route: "/guide" },
+  { label: "ℹ️ ስለ ET_CARE / አማን ሐበሻ", route: "/about" },
 ];
 
 export default function TopNavMenu({ currentRoute }: TopNavMenuProps) {
@@ -30,7 +34,7 @@ export default function TopNavMenu({ currentRoute }: TopNavMenuProps) {
   const handleSelect = (route: AppRoute) => {
     setOpen(false);
     if (route !== currentRoute) {
-      router.push(route);
+      router.navigate(route);
     }
   };
 
@@ -41,7 +45,7 @@ export default function TopNavMenu({ currentRoute }: TopNavMenuProps) {
           style={styles.menuBtn}
           onPress={() => setOpen((prev) => !prev)}
         >
-          <Text style={styles.menuBtnText}>{open ? "✕ ሜኑ ዝጋ" : "☰ ሜኑ"}</Text>
+          <Text style={styles.menuBtnText}>{open ? "✕ ዝጋ" : "☰ ሜኑ"}</Text>
         </TouchableOpacity>
 
         <View style={styles.quickTabs}>
@@ -65,6 +69,40 @@ export default function TopNavMenu({ currentRoute }: TopNavMenuProps) {
           <TouchableOpacity
             style={[
               styles.miniTab,
+              currentRoute === "/client" && styles.miniTabActive,
+            ]}
+            onPress={() => handleSelect("/client")}
+          >
+            <Text
+              style={[
+                styles.miniTabText,
+                currentRoute === "/client" && styles.miniTabTextActive,
+              ]}
+            >
+              ደንበኛ ቅፅ
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.miniTab,
+              currentRoute === "/alarm" && styles.miniTabActive,
+            ]}
+            onPress={() => handleSelect("/alarm")}
+          >
+            <Text
+              style={[
+                styles.miniTabText,
+                currentRoute === "/alarm" && styles.miniTabTextActive,
+              ]}
+            >
+              አላርም
+            </Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity
+            style={[
+              styles.miniTab,
               currentRoute === "/history" && styles.miniTabActive,
             ]}
             onPress={() => handleSelect("/history")}
@@ -76,23 +114,6 @@ export default function TopNavMenu({ currentRoute }: TopNavMenuProps) {
               ]}
             >
               ታሪክ
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={[
-              styles.miniTab,
-              currentRoute === "/guide" && styles.miniTabActive,
-            ]}
-            onPress={() => handleSelect("/guide")}
-          >
-            <Text
-              style={[
-                styles.miniTabText,
-                currentRoute === "/guide" && styles.miniTabTextActive,
-              ]}
-            >
-              ኖት/መመሪያ
             </Text>
           </TouchableOpacity>
         </View>
@@ -130,29 +151,29 @@ export default function TopNavMenu({ currentRoute }: TopNavMenuProps) {
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginTop: 14, // ከስክሪኑ ጫፍ በትንሹ በማራቅ በቀላሉ እንዲነካ
+    marginTop: 12,
     gap: 8,
   },
   bar: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    gap: 8,
+    gap: 6,
     flexWrap: "wrap",
   },
   menuBtn: {
     backgroundColor: "#F59E0B",
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
     paddingVertical: 8,
     borderRadius: 8,
   },
   menuBtnText: { color: "#09090B", fontWeight: "800", fontSize: 13 },
-  quickTabs: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
+  quickTabs: { flexDirection: "row", gap: 5, flexWrap: "wrap", flex: 1 },
   miniTab: {
     backgroundColor: "#18181B",
     borderWidth: 1,
     borderColor: "#3F3F46",
-    paddingHorizontal: 10,
+    paddingHorizontal: 9,
     paddingVertical: 7,
     borderRadius: 8,
   },

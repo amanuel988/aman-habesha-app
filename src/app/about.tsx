@@ -8,24 +8,25 @@ export default function AboutScreen() {
         <TopNavMenu currentRoute="/about" />
 
         <View style={styles.header}>
-          <Text style={styles.title}>ስለ አማን ሃበሻ (Aman Habesha)</Text>
+          <Text style={styles.title}>ET_CARE — produced by Aman Habesha</Text>
           <Text style={styles.subtitle}>የስኳር፣ የደም ግፊት እና የጤና ክትትል መተግበሪያ</Text>
         </View>
 
         <View style={styles.card}>
           <Text style={styles.motto}>ጤናችንን በሀገራችን ምርት እንጠበቅ</Text>
           <Text style={styles.body}>
-            አማን ሃበሻ ተጠቃሚዎች የዕለት የስኳር ልኬታቸውን፣ የደም ግፊታቸውን (Systolic እና Diastolic)፣
-            የሚወስዷቸውን መድሃኒቶች እና የማሳሰቢያ ሰዓቶችን በቀላሉ በስልካቸው እንዲይዙ የተዘጋጀ መተግበሪያ ነው።
+            ET_CARE ተጠቃሚዎች የዕለት የስኳር ልኬታቸውን፣ የደም ግፊታቸውን (Systolic እና Diastolic)፣
+            የደንበኛ መረጃቸውን፣ የሚወስዷቸውን መድሃኒቶች እና የማሳሰቢያ ሰዓቶችን በቀላሉ በስልካቸው እንዲይዙ
+            የተዘጋጀ መተግበሪያ ነው።
           </Text>
           <Text style={styles.body}>
-            በመተግበሪያው ወይም በአፕሊኬሽኑ ጋር ማንኛውም ዓይነት ኢረሮች ወይም ስህተቶች ካጋጠሙዎ ከታች በተጠቀሱት
-            ኮንታክቶች ዲቨሎፐሩን ወይም የመተግበሪያውን አበልጻጊ መገናኘት ትችላላችሁ።
+            ስለ ET_CARE ወይም ስለ አማን ሐበሻ ሐሳብ ወይም አስተያየት ካሎት ከታች በተጠቀሱት ኮንታክቶች በደስታ
+            ማጋራት ይችላሉ።
           </Text>
         </View>
 
         <View style={styles.card}>
-          <Text style={styles.heading}>የዲቨሎፐሩ / የአበልጻጊው ኮንታክት</Text>
+          <Text style={styles.heading}>ሐሳብ ወይም አስተያየት መላኪያ (Contact)</Text>
           <Text style={styles.contactItem}>• Telegram፦ @amexiy</Text>
           <Text style={styles.contactItem}>
             • ስልክ፦ 0907539309 // 0944440747
@@ -41,14 +42,14 @@ const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: "#09090B" },
   content: { padding: 16, gap: 14, paddingBottom: 36 },
   header: { paddingVertical: 4 },
-  title: { fontSize: 22, fontWeight: "bold", color: "#F59E0B" },
+  title: { fontSize: 21, fontWeight: "900", color: "#FBBF24" },
   subtitle: { fontSize: 13, color: "#A1A1AA", marginTop: 4 },
   card: {
-    backgroundColor: "#18181B",
-    borderRadius: 12,
+    backgroundColor: "#141418",
+    borderRadius: 14,
     padding: 16,
     borderWidth: 1,
-    borderColor: "#27272A",
+    borderColor: "#2A2A35",
     gap: 10,
   },
   motto: {
