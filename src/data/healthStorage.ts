@@ -64,7 +64,7 @@ export interface DoctorInfo {
   phone: string;
 }
 
-export const APP_VERSION = "v2.0";
+export const APP_VERSION = "v2.0.1";
 
 export const STORAGE_KEYS = {
   RECORDS: "@et_care_v2_health_records",
