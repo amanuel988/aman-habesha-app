@@ -1,5 +1,6 @@
 import { SafeAreaView, ScrollView, StyleSheet, Text, View } from "react-native";
 import TopNavMenu from "../components/TopNavMenu";
+import { APP_VERSION } from "../data/healthStorage";
 
 export default function AboutScreen() {
   return (
@@ -8,7 +9,9 @@ export default function AboutScreen() {
         <TopNavMenu currentRoute="/about" />
 
         <View style={styles.header}>
-          <Text style={styles.title}>ET_CARE — produced by Aman Habesha</Text>
+          <Text style={styles.title}>
+            ET_CARE {APP_VERSION} — produced by Aman Habesha
+          </Text>
           <Text style={styles.subtitle}>የስኳር፣ የደም ግፊት እና የጤና ክትትል መተግበሪያ</Text>
         </View>
 
@@ -16,8 +19,8 @@ export default function AboutScreen() {
           <Text style={styles.motto}>ጤናችንን በሀገራችን ምርት እንጠበቅ</Text>
           <Text style={styles.body}>
             ET_CARE ተጠቃሚዎች የዕለት የስኳር ልኬታቸውን፣ የደም ግፊታቸውን (Systolic እና Diastolic)፣
-            የደንበኛ መረጃቸውን፣ የሚወስዷቸውን መድሃኒቶች እና የማሳሰቢያ ሰዓቶችን በቀላሉ በስልካቸው እንዲይዙ
-            የተዘጋጀ መተግበሪያ ነው።
+            ያለፉ መረጃዎችን፣ የደንበኛ መረጃቸውን፣ የሚወስዷቸውን መድሃኒቶች እና የማሳሰቢያ ሰዓቶችን በቀላሉ
+            በስልካቸው እንዲይዙ የተዘጋጀ መተግበሪያ ነው።
           </Text>
           <Text style={styles.body}>
             ስለ ET_CARE ወይም ስለ አማን ሐበሻ ሐሳብ ወይም አስተያየት ካሎት ከታች በተጠቀሱት ኮንታክቶች በደስታ

@@ -13,8 +13,10 @@ import {
 import TopNavMenu from "../components/TopNavMenu";
 import {
   APP_VERSION,
+  buildEthiopianDateString,
   CareFocus,
   ClientInfo,
+  ETHIOPIAN_MONTHS,
   formatEthiopianDate,
   generateEnhancedHealthAiNote,
   HealthRecord,
@@ -47,6 +49,11 @@ export default function IndexScreen() {
     kidneyStatus: "",
     cholesterolInfo: "",
   });
+
+  const [isPastEntry, setIsPastEntry] = useState(false);
+  const [pastMonthIndex, setPastMonthIndex] = useState(3); // ታኅሣሥ
+  const [pastDay, setPastDay] = useState("6");
+  const [pastYear, setPastYear] = useState("2019");
 
   const [timing, setTiming] = useState<MeasurementTiming>("ጠዋት ከምግብ በፊት");
   const [medCategory, setMedCategory] = useState<MedCategory>("የስኳር");
@@ -119,7 +126,22 @@ export default function IndexScreen() {
 
   const commitRecord = async (sysVal: string, diaVal: string) => {
     const now = new Date();
-    const ethDate = formatEthiopianDate(now);
+    const ethDate = isPastEntry
+      ? buildEthiopianDateString(
+          pastMonthIndex,
+          parseInt(pastDay, 10) || 1,
+          parseInt(pastYear, 10) || 2019,
+        )
+      : formatEthiopianDate(now);
+
+    const trimmedNote = note.trim();
+    const finalNote =
+      isPastEntry && !trimmedNote.includes("ያለፈ መረጃ")
+        ? trimmedNote
+          ? `ያለፈ መረጃ — ${trimmedNote}`
+          : "ያለፈ መረጃ"
+        : trimmedNote;
+
     const newRecord: HealthRecord = {
       id: Date.now().toString(),
       sugar: showSugarField ? sugar.trim() : "",
@@ -128,9 +150,10 @@ export default function IndexScreen() {
       timing,
       medCategory,
       medications: [...selectedMeds],
-      note: note.trim(),
+      note: finalNote,
       ethiopianDate: ethDate,
-      time: now.toLocaleString(),
+      time: isPastEntry ? `${ethDate} (ያለፈ መረጃ)` : now.toLocaleString(),
+      isPastEntry,
     };
 
     const updated = [newRecord, ...records];
@@ -225,7 +248,7 @@ export default function IndexScreen() {
               ET_CARE {APP_VERSION}
             </Text>
             <Text style={[styles.subtitle, { color: palette.subtext }]}>
-              produced by Aman Habesha • ቀን፦ {todayEth}
+              produced by Aman Habesha • ዛሬ፦ {todayEth}
             </Text>
           </View>
 
@@ -248,9 +271,126 @@ export default function IndexScreen() {
             { backgroundColor: palette.card, borderColor: palette.border },
           ]}
         >
-          <Text style={[styles.sectionTitle, { color: palette.text }]}>
-            ዕለታዊ ልኬታ መመዝገቢያ
-          </Text>
+          <View style={styles.topHeaderRow}>
+            <Text style={[styles.sectionTitle, { color: palette.text }]}>
+              {isPastEntry ? "ያለፈ መረጃ ማስገቢያ" : "ዕለታዊ ልኬታ መመዝገቢያ"}
+            </Text>
+            <TouchableOpacity
+              style={[
+                styles.pastToggleBtn,
+                {
+                  backgroundColor: isPastEntry
+                    ? palette.accent
+                    : palette.chipBg,
+                  borderColor: palette.accent,
+                },
+              ]}
+              onPress={() => setIsPastEntry((prev) => !prev)}
+            >
+              <Text
+                style={[
+                  styles.pastToggleText,
+                  {
+                    color: isPastEntry
+                      ? palette.btnDarkText
+                      : palette.accentGlow,
+                  },
+                ]}
+              >
+                {isPastEntry ? "← የዛሬ ልኬታ" : "📅 ያለፈ መረጃ አስገባ"}
+              </Text>
+            </TouchableOpacity>
+          </View>
+
+          {isPastEntry ? (
+            <View
+              style={[
+                styles.pastBox,
+                {
+                  backgroundColor: palette.inputBg,
+                  borderColor: palette.border,
+                },
+              ]}
+            >
+              <Text style={[styles.label, { color: palette.accentGlow }]}>
+                የኢትዮጵያ ወር ይምረጡ
+              </Text>
+              <View style={styles.chipRow}>
+                {ETHIOPIAN_MONTHS.map((m, idx) => {
+                  const active = pastMonthIndex === idx;
+                  return (
+                    <TouchableOpacity
+                      key={m}
+                      style={[
+                        styles.choiceChip,
+                        {
+                          backgroundColor: active
+                            ? palette.accent
+                            : palette.chipBg,
+                          borderColor: active ? palette.accent : palette.border,
+                        },
+                      ]}
+                      onPress={() => setPastMonthIndex(idx)}
+                    >
+                      <Text
+                        style={[
+                          styles.choiceChipText,
+                          {
+                            color: active ? palette.btnDarkText : palette.text,
+                          },
+                        ]}
+                      >
+                        {m}
+                      </Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <View style={styles.row}>
+                <View style={styles.flex1}>
+                  <Text style={[styles.label, { color: palette.subtext }]}>
+                    ቀን (1-30)
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: palette.card,
+                        color: palette.text,
+                        borderColor: palette.border,
+                      },
+                    ]}
+                    placeholder="ለምሳሌ 6"
+                    placeholderTextColor={palette.subtext}
+                    keyboardType="numeric"
+                    value={pastDay}
+                    onChangeText={setPastDay}
+                  />
+                </View>
+                <View style={styles.flex1}>
+                  <Text style={[styles.label, { color: palette.subtext }]}>
+                    ዓመተ ምሕረት (ዓ.ም)
+                  </Text>
+                  <TextInput
+                    style={[
+                      styles.input,
+                      {
+                        backgroundColor: palette.card,
+                        color: palette.text,
+                        borderColor: palette.border,
+                      },
+                    ]}
+                    placeholder="ለምሳሌ 2019"
+                    placeholderTextColor={palette.subtext}
+                    keyboardType="numeric"
+                    value={pastYear}
+                    onChangeText={setPastYear}
+                  />
+                </View>
+              </View>
+            </View>
+          ) : null}
 
           <Text style={[styles.label, { color: palette.subtext }]}>
             የልኬታ ሁኔታ / ሰዓት ምርጫ
@@ -404,7 +544,7 @@ export default function IndexScreen() {
             <Text
               style={[styles.primaryBtnText, { color: palette.btnDarkText }]}
             >
-              መዝገብ አስቀምጥ
+              {isPastEntry ? "ያለፈ መረጃ አስቀምጥ" : "መዝገብ አስቀምጥ"}
             </Text>
           </TouchableOpacity>
         </View>
@@ -435,6 +575,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     gap: 10,
+    flexWrap: "wrap",
   },
   flex1: { flex: 1 },
   title: { fontSize: 24, fontWeight: "900" },
@@ -446,8 +587,21 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   themeBtnText: { fontSize: 12, fontWeight: "700" },
+  pastToggleBtn: {
+    paddingHorizontal: 10,
+    paddingVertical: 7,
+    borderRadius: 9,
+    borderWidth: 1,
+  },
+  pastToggleText: { fontSize: 12, fontWeight: "700" },
+  pastBox: {
+    borderWidth: 1,
+    borderRadius: 10,
+    padding: 12,
+    marginTop: 8,
+  },
   card: { borderRadius: 14, padding: 16, borderWidth: 1 },
-  sectionTitle: { fontSize: 16, fontWeight: "700", marginBottom: 8 },
+  sectionTitle: { fontSize: 16, fontWeight: "700", marginBottom: 4 },
   label: { fontSize: 13, marginBottom: 6, marginTop: 10, fontWeight: "600" },
   chipRow: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   choiceChip: {
@@ -474,7 +628,6 @@ const styles = StyleSheet.create({
   primaryBtnText: { fontWeight: "800", fontSize: 15 },
   aiText: { fontSize: 13.5, lineHeight: 21 },
 
-  // Intro Screen
   introContainer: {
     flex: 1,
     backgroundColor: "#060608",

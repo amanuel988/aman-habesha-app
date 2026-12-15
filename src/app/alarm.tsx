@@ -2,24 +2,24 @@ import * as Notifications from "expo-notifications";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
-    Alert,
-    Platform,
-    SafeAreaView,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Platform,
+  SafeAreaView,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import TopNavMenu from "../components/TopNavMenu";
 import {
-    APP_VERSION,
-    loadReminders,
-    loadThemeMode,
-    ReminderItem,
-    saveReminders,
-    ThemeMode,
+  APP_VERSION,
+  loadReminders,
+  loadThemeMode,
+  ReminderItem,
+  saveReminders,
+  ThemeMode,
 } from "../data/healthStorage";
 
 const HOURS_12 = [

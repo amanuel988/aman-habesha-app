@@ -68,7 +68,7 @@ export default function HistoryScreen() {
       const csv = buildFullCsvReport(client, records);
       await Share.share({
         message: csv,
-        title: "ET_CARE_v2.0_Client_And_History.csv",
+        title: `ET_CARE_${APP_VERSION}_Client_And_History.csv`,
       });
     } catch {
       Alert.alert("ማጋራት አልተቻለም", "እባክዎ እንደገና ይሞክሩ።");
@@ -133,6 +133,7 @@ export default function HistoryScreen() {
                   <View style={styles.flex1}>
                     <Text style={[styles.ethDateText, { color: accent }]}>
                       📅 {item.ethiopianDate || "የኢትዮጵያ ቀን አልተመዘገበም"}
+                      {item.isPastEntry ? " (ያለፈ መረጃ)" : ""}
                     </Text>
                     <Text style={[styles.recordTime, { color: subtext }]}>
                       {item.time}

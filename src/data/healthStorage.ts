@@ -26,6 +26,22 @@ export const MEASUREMENT_TIMINGS: MeasurementTiming[] = [
 
 export const MED_CATEGORIES: MedCategory[] = ["የስኳር", "የግፊት", "ኮሌስትሮል", "ሁሉም"];
 
+export const ETHIOPIAN_MONTHS = [
+  "መስከረም",
+  "ጥቅምት",
+  "ኅዳር",
+  "ታኅሣሥ",
+  "ጥር",
+  "የካቲት",
+  "መጋቢት",
+  "ሚያዝያ",
+  "ግንቦት",
+  "ሰኔ",
+  "ሐምሌ",
+  "ነሐሴ",
+  "ጳጉሜ",
+] as const;
+
 export interface ClientInfo {
   fullName: string;
   phone: string;
@@ -48,6 +64,7 @@ export interface HealthRecord {
   note: string;
   ethiopianDate: string;
   time: string;
+  isPastEntry?: boolean;
 }
 
 export interface ReminderItem {
@@ -64,7 +81,7 @@ export interface DoctorInfo {
   phone: string;
 }
 
-export const APP_VERSION = "v2.0.1";
+export const APP_VERSION = "v2.0.2";
 
 export const STORAGE_KEYS = {
   RECORDS: "@et_care_v2_health_records",
@@ -75,77 +92,48 @@ export const STORAGE_KEYS = {
   THEME: "@et_care_v2_theme_mode",
 };
 
-const ETHIOPIAN_MONTHS = [
-  "መስከረም",
-  "ጥቅምት",
-  "ኅዳር",
-  "ታኅሣሥ",
-  "ጥር",
-  "የካቲት",
-  "መጋቢት",
-  "ሚያዝያ",
-  "ግንቦት",
-  "ሰኔ",
-  "ሐምሌ",
-  "ነሐሴ",
-  "ጳጉሜ",
-];
-
 export function formatEthiopianDate(date: Date = new Date()): string {
-  // Gregorian to Ethiopian conversion (standard civil algorithm)
   const year = date.getFullYear();
   const month = date.getMonth() + 1;
   const day = date.getDate();
 
-  const isLeapGregorian =
-    (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
-  const newYearDay = isLeapGregorian ? 12 : 11;
+  const a = Math.floor((14 - month) / 12);
+  const y = year + 4800 - a;
+  const m = month + 12 * a - 3;
 
-  const currentJdn = Math.floor(
-    (1461 * (year + 4800 + Math.floor((month - 14) / 12))) / 4 +
-      (367 * (month - 2 - 12 * Math.floor((month - 14) / 12))) / 12 -
-      Math.floor(
-        (3 * Math.floor((year + 4900 + Math.floor((month - 14) / 12)) / 100)) /
-          4,
-      ) +
-      day -
-      32075,
-  );
+  const jdn =
+    day +
+    Math.floor((153 * m + 2) / 5) +
+    365 * y +
+    Math.floor(y / 4) -
+    Math.floor(y / 100) +
+    Math.floor(y / 400) -
+    32045;
 
-  let ethYear = year - 8;
-  let ethNewYearJdn = Math.floor(
-    (1461 * (year + 4800 + Math.floor((9 - 14) / 12))) / 4 +
-      (367 * (9 - 2 - 12 * Math.floor((9 - 14) / 12))) / 12 -
-      Math.floor(
-        (3 * Math.floor((year + 4900 + Math.floor((9 - 14) / 12)) / 100)) / 4,
-      ) +
-      newYearDay -
-      32075,
-  );
+  const ethEpoch = 1724221;
+  const r = (jdn - ethEpoch) % 1461;
+  const n = (r % 365) + 365 * Math.floor(r / 1460);
 
-  if (currentJdn < ethNewYearJdn) {
-    ethYear = year - 9;
-    const prevLeap =
-      ((year - 1) % 4 === 0 && (year - 1) % 100 !== 0) ||
-      (year - 1) % 400 === 0;
-    ethNewYearJdn = Math.floor(
-      (1461 * (year - 1 + 4800 + Math.floor((9 - 14) / 12))) / 4 +
-        (367 * (9 - 2 - 12 * Math.floor((9 - 14) / 12))) / 12 -
-        Math.floor(
-          (3 *
-            Math.floor((year - 1 + 4900 + Math.floor((9 - 14) / 12)) / 100)) /
-            4,
-        ) +
-        (prevLeap ? 12 : 11) -
-        32075,
-    );
-  }
-
-  const diffDays = currentJdn - ethNewYearJdn;
-  const ethMonthIndex = Math.min(12, Math.floor(diffDays / 30));
-  const ethDay = (diffDays % 30) + 1;
+  const ethYear =
+    4 * Math.floor((jdn - ethEpoch) / 1461) +
+    Math.floor(r / 365) -
+    Math.floor(r / 1460);
+  const ethMonthIndex = Math.min(12, Math.max(0, Math.floor(n / 30)));
+  const ethDay = (n % 30) + 1;
 
   return `${ETHIOPIAN_MONTHS[ethMonthIndex]} ${ethDay}, ${ethYear} ዓ.ም`;
+}
+
+export function buildEthiopianDateString(
+  monthIndex: number,
+  day: number,
+  ethYear: number,
+): string {
+  const safeMonth = ETHIOPIAN_MONTHS[monthIndex] || ETHIOPIAN_MONTHS[0];
+  const maxDay = monthIndex === 12 ? 6 : 30;
+  const safeDay = Math.max(1, Math.min(maxDay, day));
+  const safeYear = Number.isFinite(ethYear) && ethYear > 1900 ? ethYear : 2019;
+  return `${safeMonth} ${safeDay}, ${safeYear} ዓ.ም`;
 }
 
 export async function loadRecords(): Promise<HealthRecord[]> {
@@ -284,7 +272,7 @@ export function buildFullCsvReport(
     `"${String(val || "-").replace(/"/g, '""')}"`;
 
   const clientBlock = [
-    "=== ET_CARE v2.0 CLIENT PROFILE ===",
+    `=== ET_CARE ${APP_VERSION} CLIENT PROFILE ===`,
     `Full Name,${esc(client.fullName)}`,
     `Phone,${esc(client.phone)}`,
     `Age,${esc(client.age)}`,
@@ -295,13 +283,15 @@ export function buildFullCsvReport(
     `Cholesterol,${esc(client.cholesterolInfo)}`,
     "",
     "=== HISTORY RECORDS ===",
-    "Ethiopian Date,Local Time,Timing,Med Category,Sugar (mg/dL),Systolic,Diastolic,Medications,Additional Note",
+    "Ethiopian Date,Entry Type,Local Time,Timing,Med Category,Sugar (mg/dL),Systolic,Diastolic,Medications,Additional Note",
   ].join("\n");
 
   const recordRows = records.map((r) => {
     const meds = (r.medications || []).join(" | ");
+    const entryType = r.isPastEntry ? "Past Record" : "Live Entry";
     return [
       esc(r.ethiopianDate),
+      esc(entryType),
       esc(r.time),
       esc(r.timing),
       esc(r.medCategory),
@@ -345,11 +335,12 @@ export function generateEnhancedHealthAiNote(
 
   if (!latest) {
     lines.push(
-      "• ገና የተመዘገበ የዕለት ልኬታ የለም። የልኬታ ሁኔታን (ከምግብ በፊት/በኋላ ወይም ከመድሃኒት በፊት/በኋላ) መርጠው ልኬታ ሲያስገቡ በዚያው ሁኔታ የተመሰረተ ምክር ይሰጣል።",
+      "• ገና የተመዘገበ ልኬታ የለም። የልኬታ ሁኔታን (ከምግብ በፊት/በኋላ ወይም ከመድሃኒት በፊት/በኋላ) መርጠው ልኬታ ሲያስገቡ በዚያው ሁኔታ የተመሰረተ ምክር ይሰጣል።",
     );
   } else {
+    const pastTag = latest.isPastEntry ? " [ያለፈ መረጃ]" : "";
     lines.push(
-      `• የቅርብ ጊዜ ልኬታ (${latest.ethiopianDate}) — ሁኔታ፦ "${latest.timing}" | መድሃኒት፦ "${latest.medCategory}"።`,
+      `• የቅርብ ጊዜ ልኬታ (${latest.ethiopianDate}${pastTag}) — ሁኔታ፦ "${latest.timing}" | መድሃኒት፦ "${latest.medCategory}"።`,
     );
 
     const sugarNum = Number(latest.sugar);

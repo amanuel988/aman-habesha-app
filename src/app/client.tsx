@@ -1,27 +1,27 @@
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import {
-    Alert,
-    SafeAreaView,
-    ScrollView,
-    Share,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  SafeAreaView,
+  ScrollView,
+  Share,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import TopNavMenu from "../components/TopNavMenu";
 import {
-    APP_VERSION,
-    buildFullCsvReport,
-    ClientInfo,
-    HealthRecord,
-    loadClientInfo,
-    loadRecords,
-    loadThemeMode,
-    saveClientInfo,
-    ThemeMode,
+  APP_VERSION,
+  buildFullCsvReport,
+  ClientInfo,
+  HealthRecord,
+  loadClientInfo,
+  loadRecords,
+  loadThemeMode,
+  saveClientInfo,
+  ThemeMode,
 } from "../data/healthStorage";
 
 export default function ClientScreen() {
@@ -83,7 +83,7 @@ export default function ClientScreen() {
       const report = buildFullCsvReport(client, records);
       await Share.share({
         message: report,
-        title: "ET_CARE_v2.0_Full_Report.csv",
+        title: `ET_CARE_${APP_VERSION}_Full_Report.csv`,
       });
     } catch {
       Alert.alert("ማጋራት አልተቻለም", "እባክዎ እንደገና ይሞክሩ።");
